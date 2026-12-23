@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sport One · Тренер — старт тренировки</title>
+<meta name="claude:search" content="Интерактивный мобильный прототип кабинета тренера Sport One: экран iPhone с тёмной темой. Тренер открывает сегодняшнюю тренировку, отмечает учеников через сканирование лица (Face ID), указывает причины неявки и видит, сколько пришло и сколько нет. Кликабельный концепт для презентации инвесторам, похож на макет приложения.">
+<style>
+@font-face{font-family:'Onest';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/onest-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/onest-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/onest-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/onest-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/onest-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/onest-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --ink950:#0B0C0E;--ink900:#131418;--ink850:#1A1C20;--ink800:#23252A;--ink750:#2C2F35;--ink600:#43474F;--ink500:#6E737C;--ink300:#9AA1AC;--ink50:#F1F3F7;--ink0:#FFFFFF;
+  --blue500:#2B44FF;--blue600:#1E33DB;--blue950:#121738;--sky400:#5AB4FF;
+  --red500:#FF3B3B;--green500:#34D27B;--amber400:#FFC247;--yellow400:#FFD60A;--amber900:#2A2210;--rose900:#2A1418;
+  --bg:var(--ink950);--s1:var(--ink900);--s2:var(--ink800);--s3:var(--ink750);
+  --tp:var(--ink50);--ts:var(--ink300);--tm:var(--ink500);--accent:var(--blue500);--tint:var(--blue950);
+  --rxs:8px;--rsm:12px;--rmd:16px;--rlg:24px;--rxl:32px;
+  --W:402px;--H:874px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#050507;color:var(--tp);font-family:'Onest',system-ui,-apple-system,sans-serif;font-size:16px;line-height:24px;-webkit-font-smoothing:antialiased}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.stage{position:relative;width:var(--W);height:var(--H);transform-origin:center center;flex:none}
+.device{position:absolute;inset:-12px;border-radius:70px;background:#0e0f12;box-shadow:0 0 0 1px #2a2d33,0 30px 80px rgba(0,0,0,.7)}
+.phone{position:absolute;inset:0;width:var(--W);height:var(--H);border-radius:58px;background:var(--bg);overflow:hidden;isolation:isolate}
+
+/* ---------- iPhone status bar (Dynamic Island) ---------- */
+.sb{position:absolute;left:0;right:0;top:0;height:59px;z-index:40;pointer-events:none;background:var(--bg)}
+.sb.light{background:transparent}
+.sb .time{position:absolute;left:0;width:140px;top:17px;text-align:center;font-weight:600;font-size:17px;line-height:22px;letter-spacing:-.2px}
+.sb .island{position:absolute;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000}
+.sb .right{position:absolute;right:0;width:140px;top:19px;display:flex;justify-content:center;align-items:center;gap:7px}
+.sb .right svg{display:block}
+.sb.light .time,.sb.light .right{color:#fff}
+
+/* ---------- home indicator ---------- */
+.homebar{position:absolute;left:50%;bottom:8px;width:139px;height:5px;margin-left:-69.5px;border-radius:3px;background:var(--ink50);opacity:.9;z-index:41;pointer-events:none}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.screen.on{display:flex;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.screen.back.on{animation:inb .28s ease}
+@keyframes inb{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 16px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.topgap{height:59px;flex:none}
+
+/* app bar */
+.appbar{height:64px;display:flex;align-items:center;justify-content:center;position:relative;flex:none;margin:0 -16px;padding:0 16px}
+.appbar .ttl{font-size:17px;font-weight:500;line-height:22px}
+.appbar .ic{position:absolute;top:12px;width:40px;height:40px;border-radius:999px;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.appbar .ic.l{left:16px}.appbar .ic.r{right:16px}
+
+/* type */
+.h1{font-size:28px;line-height:34px;font-weight:400;letter-spacing:-.3px}
+.h2{font-size:20px;line-height:26px;font-weight:500}
+.h3{font-size:17px;line-height:22px;font-weight:500}
+.bl{font-size:16px;line-height:24px}
+.bm{font-size:14px;line-height:20px}
+.cap{font-size:13px;line-height:18px}
+.ov{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.72px;text-transform:uppercase;color:var(--ts)}
+.numL{font-size:32px;line-height:36px;font-weight:600;letter-spacing:-.6px}
+.numM{font-size:22px;line-height:26px;font-weight:600}
+.metric{font-size:56px;line-height:60px;font-weight:600;letter-spacing:-1.7px}
+.ts{color:var(--ts)}.tm{color:var(--tm)}.tg{color:var(--green500)}.tr{color:var(--red500)}.ta{color:var(--amber400)}.tsky{color:var(--sky400)}
+
+/* cards */
+.card{background:var(--s1);border-radius:var(--rlg);padding:16px}
+.card+.card{margin-top:12px}
+.sec{margin-top:28px}
+.sec .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec .sh .act{height:28px;padding:0 6px 0 12px;border-radius:999px;background:var(--s2);display:flex;align-items:center;gap:2px;font-size:13px;line-height:18px;color:var(--tp)}
+
+/* buttons */
+.btn{height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;line-height:20px;font-weight:500;padding:0 28px;width:100%;transition:transform .12s}
+.btn:active{transform:scale(.985)}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.inv{background:var(--ink50);color:var(--ink950)}
+.btn.sur{background:var(--s2);color:var(--tp)}
+.btn.ghost{background:transparent;color:var(--tp)}
+.btn.m{height:44px;font-size:14px;padding:0 20px;width:auto}
+.btn.danger{color:var(--red500)}
+.footer{flex:none;padding:12px 16px 34px;background:linear-gradient(180deg,rgba(11,12,14,0),var(--ink950) 28%);position:relative;z-index:5}
+.footer .btn+.btn{margin-top:8px}
+
+/* chips, badges */
+.chip{height:36px;padding:0 14px;border-radius:999px;background:var(--s2);display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:20px;white-space:nowrap}
+.chip.sel{background:var(--ink50);color:var(--ink950)}
+.badge{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap}
+.badge.ok{background:rgba(52,210,123,.14);color:var(--green500)}
+.badge.err{background:var(--red500);color:#fff}
+.badge.warn{background:var(--amber900);color:var(--amber400)}
+.badge.info{background:var(--tint);color:var(--sky400)}
+.badge.pro{background:var(--accent);color:#fff;height:22px;padding:0 8px;font-size:11px;letter-spacing:.6px}
+.badge.live{background:var(--red500);color:#fff}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* avatars */
+.av{width:48px;height:48px;border-radius:50%;background:var(--s2) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;color:var(--ts);flex:none;position:relative;overflow:hidden}
+.av.s{width:40px;height:40px;font-size:13px}.av.l{width:64px;height:64px;font-size:20px}.av.xs{width:28px;height:28px;font-size:10px}
+.stack{display:flex}.stack .av{box-shadow:0 0 0 2px var(--s1)}.stack .av+.av{margin-left:-10px}
+
+/* rows */
+.row{display:flex;align-items:center;gap:12px;padding:14px 0}
+.row+.row{border-top:1px solid var(--ink800)}
+.row .txt{flex:1;min-width:0}
+.row .nm{font-size:16px;line-height:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:4px}
+.row .sub{font-size:13px;line-height:18px;color:var(--ts);margin-top:3px}
+.row .end{flex:none;text-align:right}
+.icw{width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ts)}
+
+/* segmented */
+.seg{height:48px;padding:4px;border-radius:999px;background:var(--s1);display:flex}
+.seg button{flex:1;border-radius:999px;font-size:15px;line-height:20px;font-weight:500;color:var(--ts)}
+.seg button.on{background:var(--s3);color:var(--tp)}
+
+/* tab bar */
+.tabbar{flex:none;height:88px;background:var(--ink950);padding:10px 16px 0;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:6}
+.tabbar .t{width:56px;height:42px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink500)}
+.tabbar .t.on{color:var(--ink50)}
+.tabbar .t .d{width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:0}
+.tabbar .t.on .d{opacity:1}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.tile{background:var(--s1);border-radius:var(--rlg);padding:16px 16px 14px}
+.tile .v{font-size:32px;line-height:36px;font-weight:600;letter-spacing:-.6px;margin-top:6px}
+.tile .l{font-size:13px;line-height:18px;color:var(--ts)}
+.tile.acc{background:var(--accent);color:#fff}.tile.acc .l{color:rgba(255,255,255,.75)}
+
+/* progress bar */
+.bar{height:6px;border-radius:3px;background:var(--ink800);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+
+/* hero today card */
+.hero{position:relative;border-radius:var(--rlg);overflow:hidden;background:var(--s1);padding:20px;min-height:220px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:.55}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,20,24,.1) 0%,rgba(19,20,24,.85) 65%,var(--ink900) 100%)}
+.hero>*{position:relative}
+
+/* face id */
+.cam{position:absolute;inset:0;background:#000}
+.cam img{position:absolute;top:128px;left:50%;height:640px;width:auto;transform:translateX(-50%);filter:brightness(.8) saturate(.85);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 72%,transparent 100%)}
+.cam .vig{position:absolute;inset:0;background:radial-gradient(ellipse 60% 44% at 50% 42%,rgba(0,0,0,0) 55%,rgba(0,0,0,.72) 100%)}
+.frame{position:absolute;left:50%;top:42%;width:250px;height:320px;margin:-160px 0 0 -125px}
+.frame i{position:absolute;width:44px;height:44px;border:2.5px solid #fff;border-radius:18px;opacity:.95}
+.frame i.a{left:0;top:0;border-right:0;border-bottom:0;border-radius:18px 0 0 0}
+.frame i.b{right:0;top:0;border-left:0;border-bottom:0;border-radius:0 18px 0 0}
+.frame i.c{left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 18px}
+.frame i.d{right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 18px 0}
+.frame .ln{position:absolute;left:8px;right:8px;height:2px;background:var(--accent);box-shadow:0 0 18px 4px rgba(43,68,255,.6);border-radius:2px;animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{0%{top:6px;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 8px);opacity:0}}
+.frame.ok i{border-color:var(--green500)}
+.frame.ok .ln{display:none}
+.scanning .frame i{animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.camtop{position:absolute;left:16px;right:16px;top:71px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.glass{background:rgba(11,12,14,.62);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.icb{width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff}
+.pill{height:40px;padding:0 16px;border-radius:999px;display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;font-weight:500}
+.cambot{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 34px;z-index:3;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.85) 40%)}
+.recog{border-radius:var(--rlg);padding:14px 16px;display:flex;align-items:center;gap:12px;color:#fff;margin-bottom:12px;transform:translateY(8px);opacity:0;transition:all .3s}
+.recog.show{transform:none;opacity:1}
+.recog .ck{width:40px;height:40px;border-radius:50%;background:var(--green500);display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.recog .nm{font-size:16px;line-height:22px;font-weight:500;display:flex;align-items:center;gap:8px}
+.recog .sub{font-size:13px;line-height:18px;color:rgba(255,255,255,.7);margin-top:2px}
+.recent{display:flex;gap:10px;margin-bottom:14px;padding:3px}
+.recent .av{box-shadow:0 0 0 2px var(--green500)}
+.camhint{text-align:center;color:rgba(255,255,255,.7);font-size:13px;line-height:18px;margin-bottom:14px}
+
+/* bottom sheet */
+.sheet-wrap{position:absolute;inset:0;z-index:50;display:none}
+.sheet-wrap.on{display:block}
+.sheet-wrap .dim{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s1);border-radius:32px 32px 0 0;padding:8px 16px 34px;animation:up .3s cubic-bezier(.2,.8,.2,1);max-height:calc(100% - 80px);display:flex;flex-direction:column}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--ink600);margin:4px auto 16px}
+.opt{display:flex;align-items:center;gap:12px;padding:14px 0}
+.opt+.opt{border-top:1px solid var(--ink800)}
+.opt .ico{width:40px;height:40px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--ts);flex:none}
+.opt .lb{flex:1;font-size:16px;line-height:22px}
+.radio{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink600);flex:none;position:relative}
+.opt.on .radio{border-color:var(--accent);background:var(--accent)}
+.opt.on .radio:after{content:"";position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:50%;background:#fff}
+.field{margin-top:12px;background:var(--s2);border-radius:var(--rmd);padding:10px 16px}
+.field .lb{font-size:12px;line-height:16px;color:var(--ts)}
+.field input{width:100%;background:none;border:0;outline:0;color:var(--tp);font:inherit;font-size:16px;line-height:24px;padding:0}
+.field input::placeholder{color:var(--tm)}
+.toggle{width:40px;height:24px;border-radius:12px;background:var(--ink600);position:relative;flex:none;transition:.2s}
+.toggle:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--accent)}.toggle.on:after{left:18px}
+
+/* toast */
+.toast{position:absolute;left:16px;right:16px;bottom:104px;z-index:60;background:var(--ink50);color:var(--ink950);border-radius:var(--rmd);padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:14px;line-height:20px;transform:translateY(20px);opacity:0;pointer-events:none;transition:all .3s}
+.toast.show{transform:none;opacity:1}
+
+/* timer ring */
+.ring{position:relative;width:220px;height:220px;margin:8px auto 0}
+.ring svg{transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+
+/* ---- home: mobile C1 ---- */
+.gym{flex:1;min-width:0;height:56px;border-radius:999px;background:var(--s1);display:flex;align-items:center;gap:10px;padding:0 14px 0 8px}
+.gymic{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.icbtn{width:48px;height:48px;border-radius:999px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex:none}
+.sess{background:var(--s1);border-radius:var(--rlg);padding:16px;display:flex;gap:12px;align-items:flex-start}
+.sess+.sess{margin-top:12px}
+.sess .tcol{width:58px;flex:none}
+.sess .tcol .cap{color:var(--ts);margin-top:2px}
+.sess .txt{flex:1;min-width:0}
+.sess.done .tcol .numM{color:var(--ts)}
+.sess.done .h3{color:var(--ts)}
+.sess.next{display:block;background:var(--tint)}
+.sess.next .tcol .cap{color:rgba(255,255,255,.7)}
+.gico{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.prog{display:flex;align-items:center;gap:10px;margin-top:10px}.prog .bar{flex:1;height:4px}
+.stats{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.stats::-webkit-scrollbar{display:none}
+.stat{flex:0 0 300px;min-width:0;scroll-snap-align:start;background:var(--s1);border-radius:var(--rlg);padding:18px 20px}
+.stat.acc{background:var(--accent);color:#fff;box-shadow:0 12px 40px -14px rgba(43,68,255,.7)}
+.shd{display:flex;align-items:center;justify-content:space-between;font-size:15px;line-height:20px}
+.stat:not(.acc) .shd{color:var(--ts)}
+.sic{width:36px;height:36px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--tp)}
+.stat.acc .sic{color:#fff}
+.sv{display:flex;align-items:baseline;gap:8px;margin-top:10px;flex-wrap:wrap}
+.segs{display:flex;gap:6px;margin-top:14px}.segs i{flex:1;height:8px;border-radius:4px;background:var(--accent)}.segs i.o{background:var(--s2)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:46px;margin-top:4px}.bars i{flex:1;border-radius:6px;background:var(--s2)}.bars i.hi{background:var(--accent)}
+.delta{display:inline-flex;height:22px;padding:0 8px;border-radius:999px;align-items:center;font-weight:500}
+.delta.up{background:rgba(52,210,123,.14);color:var(--green500)}.delta.dn{background:rgba(255,59,59,.14);color:var(--red500)}
+.rb{width:40px;height:40px;border-radius:50%;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--tp)}
+.rb.ok{background:var(--accent);color:#fff}
+.ftab{position:absolute;left:0;right:0;bottom:0;z-index:20;height:90px;padding:10px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;background:var(--ink900);box-shadow:0 -1px 0 var(--ink800)}
+.ft{width:56px;height:48px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink500);position:relative}
+.ft:after{content:"";width:4px;height:4px;border-radius:50%;background:#fff;opacity:0}
+.ft.on{color:#fff}.ft.on:after{opacity:1}
+.ft .av{margin-top:9px;width:32px!important;height:32px!important}
+.gymopt{display:flex;align-items:center;gap:12px;padding:14px 0}.gymopt+.gymopt{border-top:1px solid var(--ink800)}
+
+/* canvas hint (outside phone) */
+.hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);color:#5b6069;font-size:12px;letter-spacing:.3px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="device"></div>
+  <div class="phone" id="phone">
+
+    <!-- ===== Status bar ===== -->
+    <div class="sb" id="sb">
+      <div class="time">17:00</div>
+      <div class="island"></div>
+      <div class="right">
+        <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect x="0" y="7.5" width="3.3" height="4.5" rx="1"/><rect x="5.1" y="5" width="3.3" height="7" rx="1"/><rect x="10.2" y="2.5" width="3.3" height="9.5" rx="1"/><rect x="15.3" y="0" width="3.3" height="12" rx="1"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 2.6c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.4 10.4 0 0 0 8.5 .8 10.4 10.4 0 0 0 1 3.8l1.2 1.3A8.9 8.9 0 0 1 8.5 2.6Z"/><path d="M8.5 6.3c1.5 0 2.8.6 3.8 1.5l1.2-1.3a7 7 0 0 0-10 0l1.2 1.3c1-.9 2.3-1.5 3.8-1.5Z"/><path d="M8.5 10c.7 0 1.3.3 1.7.7l-1.7 1.8-1.7-1.8c.4-.4 1-.7 1.7-.7Z"/></svg>
+        <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4a2 2 0 0 0 0-4Z" fill="currentColor" opacity=".4"/></svg>
+      </div>
+    </div>
+    <div class="homebar" id="homebar"></div>
+
+    <!-- ===== S0 HOME (мобильная адаптация веб-главной C1) ===== -->
+    <section class="screen" id="s-home">
+      <div class="content" style="padding-bottom:120px">
+        <div class="topgap"></div>
+        <!-- WebTopBar → мобильный: зал-переключатель + поиск + уведомления -->
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 0">
+          <button class="gym" id="gymbtn">
+            <span class="gymic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10M3 21h18M9 7h3M9 11h3M9 15h3"/></svg></span>
+            <span style="flex:1;min-width:0;text-align:left"><span class="bm" style="display:block;font-weight:500" id="gym-nm">Sport Hub · Чиланзар</span><span class="cap ts" style="display:block" id="gym-meta">Зал 2 · 4 тренировки</span></span>
+            <span class="ts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+          <button class="icbtn" aria-label="Поиск"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+          <button class="icbtn" aria-label="Уведомления" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span style="position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--red500);box-shadow:0 0 0 2px var(--s2)"></span></button>
+        </div>
+
+        <div style="margin-top:20px">
+          <div class="h1">Здравствуйте, Азиз!</div>
+          <div class="bm ts" style="margin-top:6px">Пятница, 31 октября</div>
+        </div>
+
+        <!-- Сегодня (SessionCard Done / Upcoming) -->
+        <div class="sec" style="margin-top:24px">
+          <div class="sh"><span class="h2">Сегодня</span><button class="act">Календарь <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
+
+          <div class="sess next">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <div class="tcol"><div class="numM">17:00</div><div class="cap">60 мин</div></div>
+              <div class="txt"><div class="h3">Бокс · Юниоры U-16</div><div class="cap" style="margin-top:2px;color:rgba(255,255,255,.7)">Зал 2 · 6 записаны · <span class="ta">сейчас</span></div></div>
+            </div>
+            <button class="btn pri" style="margin-top:16px" data-go="s-start">Начать тренировку</button>
+          </div>
+
+          <div class="sess">
+            <div class="tcol"><div class="numM">19:00</div><div class="cap">45 мин</div></div>
+            <div class="txt"><div class="h3" style="display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center">Жасур Тошматов <span class="badge pro">PRO</span></div><div class="cap ts" style="margin-top:2px">Индивидуально · Зал 2 · <span class="ta">через 2 ч</span></div></div>
+            <span class="ts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+          </div>
+        </div>
+
+        <!-- StatCard ×4 (горизонтальная лента) -->
+        <div class="sec">
+          <div class="sh"><span class="h2">Показатели</span><span class="cap ts">октябрь</span></div>
+          <div class="stats" id="stats">
+            <div class="stat">
+              <div class="shd"><span>Тренировок сегодня</span><span class="sic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span></div>
+              <div class="sv"><span class="numL" style="font-size:44px;line-height:48px">4</span><span class="bm ts">из 6 за неделю</span></div>
+              <div class="segs"><i></i><i></i><i class="o"></i><i class="o"></i></div>
+              <div class="cap ts" style="display:flex;justify-content:space-between;margin-top:8px"><span>2 проведено</span><span>2 впереди</span></div>
+            </div>
+            <div class="stat">
+              <div class="shd"><span>Спортсменов</span><span class="sic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5a5 5 0 0 1 6 4.5"/></svg></span></div>
+              <div class="sv"><span class="numL" style="font-size:44px;line-height:48px">48</span><span class="bm ts">в 4 командах</span></div>
+              <div class="bars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:35%"></i><i class="hi" style="height:100%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:50%"></i></div>
+              <div class="cap" style="margin-top:8px"><span class="delta up">+3</span> <span class="ts">за октябрь</span></div>
+            </div>
+            <div class="stat">
+              <div class="shd"><span>Долги по оплате</span><span class="sic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h3"/></svg></span></div>
+              <div class="sv"><span class="numL" style="font-size:44px;line-height:48px">6</span><span class="bm ts">чел. · 900 000 сум</span></div>
+              <div style="display:flex;align-items:flex-end;gap:12px;margin-top:4px">
+                <svg width="84" height="46" viewBox="0 0 84 46"><path d="M6 42a36 36 0 0 1 72 0" stroke="#23252A" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M6 42a36 36 0 0 1 3.6-15.7" stroke="#FF3B3B" stroke-width="8" fill="none" stroke-linecap="round"/></svg>
+                <div><div class="numM">12,5%</div><div class="cap ts">от ожидаемой суммы</div></div>
+              </div>
+              <div class="cap" style="margin-top:8px"><span class="delta dn">−2</span> <span class="ts">к прошлой неделе</span></div>
+            </div>
+            <div class="stat">
+              <div class="shd"><span>Доход за октябрь</span><span class="sic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="8" width="18" height="12" rx="3"/><circle cx="16.5" cy="14" r="1.2" fill="currentColor"/></svg></span></div>
+              <div class="sv"><span class="numL" style="font-size:44px;line-height:48px">17,0 млн</span><span class="bm ts">сум</span></div>
+              <svg width="100%" height="46" viewBox="0 0 260 46" preserveAspectRatio="none" style="display:block;margin-top:4px"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2B44FF" stop-opacity=".35"/><stop offset="1" stop-color="#2B44FF" stop-opacity="0"/></linearGradient></defs><path d="M0 34C25 34 35 22 60 24S100 36 130 28 170 14 195 22 235 30 258 8V46H0Z" fill="url(#sg)"/><path d="M0 34C25 34 35 22 60 24S100 36 130 28 170 14 195 22 235 30 258 8" fill="none" stroke="#2B44FF" stroke-width="2.5"/><path d="M0 26H260" stroke="#6E737C" stroke-dasharray="3 4"/><circle cx="256" cy="9" r="4" fill="#2B44FF"/></svg>
+              <div class="cap" style="margin-top:8px"><span class="delta up">+6%</span> <span class="ts">к сентябрю · к выводу 12,4 млн</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Бронирования из Sport One -->
+        <div class="sec">
+          <div class="sh"><span class="h2">Бронирования <span class="bm ts" style="font-weight:400">2 новых</span></span><button class="act">Все <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div>
+          <div class="card" style="padding:4px 16px">
+            <div class="row" id="bk1">
+              <div class="av" style="background-image:url(img/football.jpg);background-position:50% 18%"></div>
+              <div class="txt"><div class="nm">Санжар Мирзаев</div><div class="sub">Индивидуально · 150 000 сум</div><div class="sub" style="margin-top:2px">Сб 1 ноя · 12:00</div></div>
+              <div class="end" style="display:flex;gap:8px" id="bk1-act">
+                <button class="rb" data-bk="no" aria-label="Отклонить"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button class="rb ok" data-bk="yes" aria-label="Принять"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="av">ФХ</div>
+              <div class="txt"><div class="nm">Отмена · Фаррух Хасанов</div><div class="sub">Юниоры U-16 · возврат 37 500 сум</div><div style="margin-top:8px"><span class="badge warn"><span class="dot"></span>Отменено клиентом</span></div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- WebTabBar → мобильный плавающий -->
+      <nav class="ftab" id="ftab">
+        <button class="ft on" aria-label="Главная"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4Z"/><path d="M10 20v-6h4v6"/></svg></button>
+        <button class="ft" data-soon="Календарь"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+        <button class="ft" data-soon="Команды"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5a5 5 0 0 1 6 4.5"/></svg></button>
+        <button class="ft" data-soon="Оплаты"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h3"/></svg></button>
+        <button class="ft" data-soon="Профиль"><span class="av xs" style="width:28px;height:28px;background-image:url(img/coach-boxing.jpg);background-position:50% 20%"></span></button>
+      </nav>
+    </section>
+
+    <!-- ===== S1 START ===== -->
+    <section class="screen" id="s-start">
+      <div class="content">
+        <div class="topgap"></div>
+        <div class="appbar">
+          <button class="ic l" data-go="s-home" data-back="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="ttl">Тренировка</div>
+        </div>
+        <div class="card" style="margin-top:8px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="flex:1;min-width:0">
+              <div class="h3">Юниоры U-16</div>
+              <div class="cap ts" style="margin-top:2px">Бокс · групповая</div>
+            </div>
+            <span class="badge info"><span class="dot"></span>сейчас</span>
+          </div>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:10px" class="bl"><span class="icw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Сегодня · 17:00–18:00</div>
+            <div style="display:flex;align-items:center;gap:10px" class="bl"><span class="icw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Sport Hub, Чиланзар · зал 2</div>
+            <div style="display:flex;align-items:center;gap:10px" class="bl"><span class="icw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5a5 5 0 0 1 6 4.5"/></svg></span>6 записаны · 2 PRO · 2 не оплатили</div>
+          </div>
+        </div>
+
+        <div class="sec" style="margin-top:24px">
+          <div class="sh"><span class="h3">Записаны</span><span class="cap ts">6 учеников</span></div>
+          <div class="card" style="padding:4px 16px" id="roster-preview"></div>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+      <div class="footer">
+        <button class="btn pri" data-go="s-face">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2M16 20h2a2 2 0 0 0 2-2v-2"/><path d="M9 10h.01M15 10h.01M12 10v3.5h-1"/><path d="M9 15.5c.8.7 1.8 1 3 1s2.2-.3 3-1"/></svg>
+          Начать регистрацию
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== S2 FACE ID ===== -->
+    <section class="screen" id="s-face">
+      <div class="cam" id="cam">
+        <img src="img/face-dilnoza.jpg" alt="" id="camimg">
+        <div class="vig"></div>
+        <div class="frame" id="frame"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><div class="ln"></div></div>
+      </div>
+      <div class="camtop">
+        <button class="icb glass" data-go="s-start" data-back="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+        <div class="pill glass"><span class="dot" style="background:var(--green500);box-shadow:0 0 8px var(--green500)"></span><span id="facecount">Отмечено 0 из 6</span></div>
+        <button class="icb glass" id="pausebtn" aria-label="Пауза"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      </div>
+      <div class="cambot">
+        <div class="recog glass" id="recog">
+          <div class="ck"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+          <div class="av" id="recog-av"></div>
+          <div style="flex:1;min-width:0"><div class="nm" id="recog-nm"></div><div class="sub" id="recog-sub"></div></div>
+        </div>
+        <div class="recent" id="recent"></div>
+        <div class="camhint" id="camhint">Ученик смотрит в камеру — отметка ставится автоматически</div>
+        <button class="btn inv" data-go="s-list">К списку</button>
+      </div>
+    </section>
+
+    <!-- ===== S3 LIST ===== -->
+    <section class="screen" id="s-list">
+      <div class="content" id="list-content">
+        <div class="topgap"></div>
+        <div class="appbar">
+          <button class="ic l" data-go="s-face" data-back="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="ttl">Регистрация</div>
+          <button class="ic r" data-go="s-face" aria-label="Face ID"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2M16 20h2a2 2 0 0 0 2-2v-2"/><path d="M9 10h.01M15 10h.01M12 10v3.5h-1"/><path d="M9 15.5c.8.7 1.8 1 3 1s2.2-.3 3-1"/></svg></button>
+        </div>
+        <div class="tiles" style="margin-top:8px" id="list-tiles"></div>
+        <div class="sec" style="margin-top:24px">
+          <div class="seg" id="list-seg">
+            <button class="on" data-f="all">Все</button>
+            <button data-f="here">Пришли</button>
+            <button data-f="none">Без отметки</button>
+          </div>
+        </div>
+        <div class="cap ts" style="margin-top:12px;padding:0 4px">Нажмите на имя, чтобы отметить вручную. Нажмите ещё раз — снять отметку.</div>
+        <div class="card" style="padding:4px 16px;margin-top:12px" id="list-rows"></div>
+        <div style="height:16px"></div>
+      </div>
+      <div class="footer">
+        <button class="btn pri" id="to-summary" data-go="s-summary">Завершить регистрацию</button>
+      </div>
+    </section>
+
+    <!-- ===== S4 SUMMARY ===== -->
+    <section class="screen" id="s-summary">
+      <div class="content">
+        <div class="topgap"></div>
+        <div class="appbar">
+          <button class="ic l" data-go="s-list" data-back="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="ttl">Итог регистрации</div>
+        </div>
+        <div class="card" style="margin-top:8px;padding:20px">
+          <div class="ov">Юниоры U-16 · 17:00</div>
+          <div style="display:flex;align-items:flex-end;gap:6px;margin-top:10px"><span class="metric" id="sum-here">9</span><span class="h2 ts" style="padding-bottom:8px">из 6</span></div>
+          <div class="bm ts" style="margin-top:4px">пришли на тренировку</div>
+          <div class="bar" style="margin-top:16px"><i id="sum-bar" style="width:75%"></i></div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px" class="cap">
+            <span class="tg" id="sum-here-l">● Пришли 9</span>
+            <span class="tr" id="sum-abs-l">● Не пришли 3</span>
+          </div>
+        </div>
+        <div class="sec" style="margin-top:24px">
+          <div class="sh"><span class="h3">Не пришли</span><span class="cap ts" id="sum-abs-c"></span></div>
+          <div class="card" style="padding:4px 16px" id="sum-abs"></div>
+        </div>
+        <div class="sec" style="margin-top:24px">
+          <div class="sh"><span class="h3">Причины</span></div>
+          <div class="card" id="sum-reasons"></div>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+      <div class="footer">
+        <button class="btn pri" data-go="s-live">Начать тренировку</button>
+        <button class="btn ghost" data-go="s-list" data-back="1">Вернуться к списку</button>
+      </div>
+    </section>
+
+    <!-- ===== S5 LIVE ===== -->
+    <section class="screen" id="s-live">
+      <div class="content">
+        <div class="topgap"></div>
+        <div class="appbar">
+          <div class="ttl">Тренировка идёт</div>
+          <span class="badge live" style="position:absolute;right:16px;top:19px"><span class="dot"></span>LIVE</span>
+        </div>
+        <div class="ring">
+          <svg width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="100" stroke="#23252A" stroke-width="10" fill="none"/><circle id="ringarc" cx="110" cy="110" r="100" stroke="#2B44FF" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="628.3"/></svg>
+          <div class="c"><div class="metric" id="timer" style="font-size:48px;line-height:52px;letter-spacing:-1.4px">00:00</div><div class="ov" style="margin-top:6px">из 60 мин</div></div>
+        </div>
+        <div class="tiles" style="margin-top:24px">
+          <div class="tile"><div class="l">В зале</div><div class="v tg" id="live-here">9</div></div>
+          <div class="tile"><div class="l">Не пришли</div><div class="v tr" id="live-abs">3</div></div>
+          <div class="tile"><div class="l">Опоздали</div><div class="v" id="live-late">0</div></div>
+        </div>
+        <div class="sec" style="margin-top:24px">
+          <div class="card" style="display:flex;align-items:center;gap:12px">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2M16 20h2a2 2 0 0 0 2-2v-2"/><path d="M9 10h.01M15 10h.01M12 10v3.5h-1"/><path d="M9 15.5c.8.7 1.8 1 3 1s2.2-.3 3-1"/></svg></div>
+            <div style="flex:1;min-width:0"><div class="bl">Кто-то опоздал?</div><div class="cap ts">Face ID продолжает работать у входа</div></div>
+            <button class="btn sur m" data-go="s-face" data-late="1">Отметить</button>
+          </div>
+        </div>
+        <div class="sec" style="margin-top:24px">
+          <div class="sh"><span class="h3">В зале</span></div>
+          <div class="card" style="padding:4px 16px" id="live-rows"></div>
+        </div>
+        <div style="height:16px"></div>
+      </div>
+      <div class="footer">
+        <button class="btn sur danger" id="finish">Завершить тренировку</button>
+      </div>
+    </section>
+
+    <!-- ===== Reason sheet ===== -->
+    <div class="sheet-wrap" id="sheet">
+      <div class="dim" data-close="1"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+          <div class="av" id="sheet-av"></div>
+          <div style="flex:1;min-width:0"><div class="h3" id="sheet-nm"></div><div class="cap ts">Почему не пришёл?</div></div>
+        </div>
+        <div style="overflow-y:auto;scrollbar-width:none;flex:1" id="sheet-opts"></div>
+        <div class="field" id="sheet-field" style="display:none"><div class="lb">Комментарий</div><input id="sheet-comment" placeholder="Например, предупредил заранее"></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:16px 0 4px">
+          <div style="flex:1"><div class="bl">Уведомить родителя</div><div class="cap ts">Сообщение в Sport One</div></div>
+          <div class="toggle on" id="sheet-notify"></div>
+        </div>
+        <button class="btn pri" id="sheet-save" style="margin-top:12px">Сохранить</button>
+      </div>
+    </div>
+
+    <!-- ===== Gym switcher sheet ===== -->
+    <div class="sheet-wrap" id="gymsheet">
+      <div class="dim" data-gclose="1"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="h3" style="margin-bottom:4px">Где вы сейчас работаете</div>
+        <div class="cap ts" style="margin-bottom:8px">Расписание, команды и оплаты — по выбранному залу</div>
+        <div id="gymlist"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<div class="hint">Sport One · кабинет тренера · прототип · iPhone 18 Pro · 402×874</div>
+
+<script>
+/* ---------- data ---------- */
+const FP='50% 30%';
+const ATHLETES=[
+ {id:'dr',n:'Дильноза Рахимова',age:16,pro:true,photo:'img/face-dilnoza.jpg',pos:FP},
+ {id:'zt',n:'Жасур Тошматов',age:16,pro:true,photo:'img/face-jasur.jpg',pos:FP},
+ {id:'ta',n:'Тимур Абдуллаев',age:15,photo:'img/face-timur.jpg',pos:FP},
+ {id:'ay',n:'Азиза Юсупова',age:15,photo:'img/face-aziza.jpg',pos:FP},
+ {id:'bk',n:'Бобур Каримов',age:14,debt:true,photo:'img/face-bobur.jpg',pos:FP},
+ {id:'kn',n:'Камила Нурматова',age:15,debt:true},
+];
+const TOTAL=ATHLETES.length;
+const PRESENT_ORDER=['dr','zt','ta','ay'];
+const LATE_ID='bk';
+const REASONS=[
+ {k:'sick',l:'Заболел',i:'<path d="M12 3v18M5 12h14"/><circle cx="12" cy="12" r="9"/>'},
+ {k:'injury',l:'Травма',i:'<path d="M8 6h8M8 18h8M7 6v12M17 6v12M4 9h3M17 9h3M4 15h3M17 15h3"/>'},
+ {k:'family',l:'Семейные дела',i:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'},
+ {k:'study',l:'Учёба / экзамены',i:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14l-4-2-4 2-4-2-4 2Z"/><path d="M8 9h8M8 13h5"/>'},
+ {k:'comp',l:'Соревнования',i:'<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8 21h8M9 17h6"/>'},
+ {k:'noinfo',l:'Без предупреждения',i:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'},
+ {k:'other',l:'Другое',i:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'},
+];
+const RLABEL=Object.fromEntries(REASONS.map(r=>[r.k,r.l]));
+
+/* ---------- state ---------- */
+let S={screen:'s-home',marks:{},filter:'all',scanned:0,paused:false,late:false,timer:0,lateIds:[]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const byId=id=>ATHLETES.find(a=>a.id===id);
+const initials=n=>n.split(' ').map(w=>w[0]).join('');
+const avHTML=(a,cls='av')=>a.photo?`<div class="${cls}" style="background-image:url(${a.photo});background-position:${a.pos||'50% 20%'}"></div>`:`<div class="${cls}">${initials(a.n)}</div>`;
+const nameHTML=a=>`${a.n}${a.pro?' <span class="badge pro">PRO</span>':''}`;
+const ICON=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const CHEV='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+const CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
+
+function counts(){
+  let here=0,abs=0,none=0;
+  ATHLETES.forEach(a=>{const m=S.marks[a.id];if(!m)none++;else if(m.t==='here')here++;else abs++;});
+  return {here,abs,none};
+}
+
+/* ---------- navigation ---------- */
+function go(id,back){
+  const cur=$('.screen.on');
+  if(cur){cur.classList.remove('on','back')}
+  const nx=document.getElementById(id);
+  if(back)nx.classList.add('back');
+  nx.classList.add('on');
+  S.screen=id;
+  const dark=(id==='s-face');
+  $('#sb').classList.toggle('light',dark);
+  render(id);
+  snap();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');
+  if(b){
+    if(b.dataset.late){S.late=true}
+    go(b.dataset.go,!!b.dataset.back);
+  }
+});
+
+
+/* ---------- renderers ---------- */
+function render(id){
+  if(id==='s-start')renderRoster();
+  if(id==='s-face')startScan();else stopScan();
+  if(id==='s-list')renderList();
+  if(id==='s-summary')renderSummary();
+  if(id==='s-live')renderLive();
+}
+
+let rosterOpen=false;
+function renderRoster(){
+  const list=rosterOpen?ATHLETES:ATHLETES.slice(0,4);
+  $('#roster-preview').innerHTML=list.map(a=>`<div class="row">${avHTML(a,'av s')}<div class="txt"><div class="nm">${nameHTML(a)}</div><div class="sub">${a.age} лет · ${a.debt?'<span class="tr">долг 150 000 сум</span>':'абонемент до 26 ноя'}</div></div></div>`).join('')+
+  `<button class="row" id="roster-more" style="width:100%;justify-content:center;gap:6px;color:var(--ts)"><span class="bm">${rosterOpen?'Свернуть':'Ещё 2 ученика'}</span><span style="display:flex;transform:rotate(${rosterOpen?-90:90}deg);transition:transform .2s">${CHEV}</span></button>`;
+  $('#roster-more').onclick=()=>{rosterOpen=!rosterOpen;renderRoster();};
+}
+
+/* --- Face ID --- */
+let scanT=null;
+function startScan(){
+  $('#cam').classList.add('scanning');
+  $('#frame').classList.remove('ok');
+  $('#recog').classList.remove('show');
+  updateFaceCount();
+  renderRecent();
+  clearTimeout(scanT);
+  const queue=S.late?[LATE_ID]:PRESENT_ORDER.filter(id=>!S.marks[id]);
+  $('#camhint').textContent=queue.length?'Ученик смотрит в камеру — отметка ставится автоматически':'Все, кто пришёл, отмечены — переходите к списку';
+  const step=()=>{
+    if(S.paused)return;
+    const q=S.late?[LATE_ID].filter(id=>!S.marks[id]):PRESENT_ORDER.filter(id=>!S.marks[id]);
+    if(!q.length){$('#camhint').textContent='Все, кто пришёл, отмечены — переходите к списку';return;}
+    const a=byId(q[0]);
+    const img=$('#camimg');img.src=a.photo;
+    $('#frame').classList.remove('ok');$('#recog').classList.remove('show');
+    scanT=setTimeout(()=>{
+      const late=S.late;
+      S.marks[a.id]={t:'here',via:'face',time:late?'17:1'+(2+S.lateIds.length):'17:0'+Math.min(9,Object.keys(S.marks).length%10),late};
+      if(late&&!S.lateIds.includes(a.id))S.lateIds.push(a.id);
+      $('#frame').classList.add('ok');
+      $('#recog-av').outerHTML=avHTML(a).replace('class="av"','class="av" id="recog-av"');
+      $('#recog-nm').innerHTML=nameHTML(a);
+      $('#recog-sub').textContent=(late?'Опоздание · ':'')+S.marks[a.id].time+' · Face ID · совпадение 99%';
+      $('#recog').classList.add('show');
+      updateFaceCount();renderRecent();snap();
+      scanT=setTimeout(step,900);
+    },1100);
+  };
+  scanT=setTimeout(step,500);
+}
+function stopScan(){clearTimeout(scanT);$('#cam').classList.remove('scanning');}
+function updateFaceCount(){const c=counts();$('#facecount').textContent=`Отмечено ${c.here} из ${TOTAL}`;}
+function renderRecent(){
+  const ids=Object.keys(S.marks).filter(id=>S.marks[id].t==='here').slice(-7).reverse();
+  $('#recent').innerHTML=ids.map(id=>avHTML(byId(id),'av s')).join('');
+}
+$('#pausebtn').addEventListener('click',()=>{
+  S.paused=!S.paused;
+  $('#pausebtn').innerHTML=S.paused?'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7Z"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  $('#cam').classList.toggle('scanning',!S.paused);
+  if(!S.paused)startScan();else clearTimeout(scanT);
+});
+
+/* --- List --- */
+function renderList(){
+  const c=counts();
+  $('#list-tiles').innerHTML=`
+    <div class="tile"><div class="l">Пришли</div><div class="v tg">${c.here}</div></div>
+    <div class="tile"><div class="l">Не пришли</div><div class="v ${c.abs?'tr':''}">${c.abs}</div></div>
+    <div class="tile"><div class="l">Без отметки</div><div class="v ${c.none?'ta':''}">${c.none}</div></div>`;
+  $$('#list-seg button').forEach(b=>b.classList.toggle('on',b.dataset.f===S.filter));
+  const list=ATHLETES.filter(a=>{const m=S.marks[a.id];if(S.filter==='all')return true;if(S.filter==='here')return m&&m.t==='here';return !m;});
+  $('#list-rows').innerHTML=list.length?list.map(a=>{
+    const m=S.marks[a.id];
+    let end;
+    if(!m)end=`<button class="btn sur m" data-abs="${a.id}" style="height:40px;padding:0 16px;font-size:14px">Не пришёл</button>`;
+    else if(m.t==='here')end=`<span class="badge ok">${CHECK}${m.time}</span>`;
+    else end=`<span class="badge warn">${RLABEL[m.r]}</span>`;
+    const sub=!m?`<span class="ta">Нет отметки</span>`:(m.t==='here'?(m.via==='face'?'Face ID':'Вручную')+(m.late?' · опоздание':'')+(a.debt?' · <span class="tr">долг 150 000 сум</span>':''):(m.c?m.c+' · ':'')+(m.notify?'родитель уведомлён':'без уведомления'));
+    return `<div class="row" data-row="${a.id}">${avHTML(a)}<div class="txt"><div class="nm">${nameHTML(a)}</div><div class="sub">${sub}</div></div><div class="end">${end}</div></div>`;
+  }).join(''):`<div style="padding:32px 0;text-align:center" class="bm ts">Здесь пусто</div>`;
+  $('#to-summary').textContent=c.none?`Завершить регистрацию · без отметки ${c.none}`:'Завершить регистрацию';
+}
+$('#list-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.filter=b.dataset.f;renderList();});
+$('#list-rows').addEventListener('click',e=>{
+  const ab=e.target.closest('[data-abs]');
+  if(ab){openSheet(ab.dataset.abs);return;}
+  const r=e.target.closest('[data-row]');if(!r)return;
+  const id=r.dataset.row,m=S.marks[id];
+  if(!m){S.marks[id]={t:'here',via:'manual',time:'17:0'+Math.min(9,Object.keys(S.marks).length%10)};toast(`${byId(id).n} — отмечен вручную`);renderList();snap();}
+  else if(m.t==='here'){delete S.marks[id];renderList();snap();}
+  else openSheet(id);
+});
+
+/* --- Sheet --- */
+let sheetId=null,sheetR=null;
+function openSheet(id){
+  sheetId=id;const a=byId(id);const m=S.marks[id];
+  sheetR=m&&m.t==='abs'?m.r:null;
+  $('#sheet-av').outerHTML=avHTML(a).replace('class="av"','class="av" id="sheet-av"');
+  $('#sheet-nm').innerHTML=nameHTML(a);
+  $('#sheet-comment').value=m&&m.c||'';
+  $('#sheet-notify').classList.toggle('on',!(m&&m.notify===false));
+  renderOpts();
+  $('#sheet').classList.add('on');
+}
+function renderOpts(){
+  $('#sheet-opts').innerHTML=REASONS.map(r=>`<div class="opt ${sheetR===r.k?'on':''}" data-r="${r.k}"><div class="ico">${ICON(r.i)}</div><div class="lb">${r.l}</div><div class="radio"></div></div>`).join('');
+  $('#sheet-field').style.display=sheetR==='other'||sheetR==='noinfo'||sheetR==='comp'?'block':'none';
+}
+$('#sheet-opts').addEventListener('click',e=>{const o=e.target.closest('[data-r]');if(!o)return;sheetR=o.dataset.r;renderOpts();});
+$('#sheet-notify').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+$('#sheet').addEventListener('click',e=>{if(e.target.dataset.close)closeSheet();});
+function closeSheet(){$('#sheet').classList.remove('on');}
+$('#sheet-save').addEventListener('click',()=>{
+  if(!sheetR){toast('Выберите причину');return;}
+  S.marks[sheetId]={t:'abs',r:sheetR,c:$('#sheet-comment').value.trim(),notify:$('#sheet-notify').classList.contains('on')};
+  closeSheet();renderList();snap();
+  toast(`${byId(sheetId).n} — ${RLABEL[sheetR].toLowerCase()}${S.marks[sheetId].notify?' · родитель уведомлён':''}`);
+});
+
+/* --- Summary --- */
+function renderSummary(){
+  const c=counts();const total=TOTAL;
+  $('#sum-here').textContent=c.here;
+  $('#sum-bar').style.width=Math.round(c.here/total*100)+'%';
+  $('#sum-here-l').textContent='● Пришли '+c.here;
+  $('#sum-abs-l').textContent='● Не пришли '+(c.abs+c.none);
+  const abs=ATHLETES.filter(a=>!S.marks[a.id]||S.marks[a.id].t==='abs');
+  $('#sum-abs-c').textContent=abs.length+' из '+total;
+  $('#sum-abs').innerHTML=abs.length?abs.map(a=>{const m=S.marks[a.id];return `<div class="row">${avHTML(a)}<div class="txt"><div class="nm">${nameHTML(a)}</div><div class="sub">${m?(m.notify?'Родитель уведомлён':'Без уведомления')+(m.c?' · '+m.c:''):'Причина не указана'}</div></div><div class="end">${m?`<span class="badge warn">${RLABEL[m.r]}</span>`:`<span class="badge" style="background:var(--s2);color:var(--ts)">Нет отметки</span>`}</div></div>`}).join(''):`<div style="padding:24px 0;text-align:center" class="bm ts">Все на месте</div>`;
+  const agg={};abs.forEach(a=>{const k=S.marks[a.id]?S.marks[a.id].r:'none';agg[k]=(agg[k]||0)+1;});
+  const keys=Object.keys(agg);
+  $('#sum-reasons').innerHTML=keys.length?keys.map(k=>`<div style="display:flex;align-items:center;gap:12px;padding:6px 0"><span class="bl" style="flex:1">${k==='none'?'Причина не указана':RLABEL[k]}</span><div class="bar" style="width:120px"><i style="width:${Math.round(agg[k]/abs.length*100)}%;background:${k==='none'?'var(--ink500)':'var(--amber400)'}"></i></div><span class="numM" style="width:24px;text-align:right">${agg[k]}</span></div>`).join(''):`<div class="bm ts">Пропусков нет</div>`;
+}
+
+/* --- Live --- */
+let tick=null;
+function renderLive(){
+  const c=counts();
+  $('#live-here').textContent=c.here;$('#live-abs').textContent=c.abs+c.none;$('#live-late').textContent=S.lateIds.length;
+  const here=ATHLETES.filter(a=>S.marks[a.id]&&S.marks[a.id].t==='here');
+  $('#live-rows').innerHTML=here.map(a=>{const m=S.marks[a.id];return `<div class="row">${avHTML(a,'av s')}<div class="txt"><div class="nm">${nameHTML(a)}</div><div class="sub">${m.time} · ${m.via==='face'?'Face ID':'вручную'}${m.late?' · <span class="ta">опоздание</span>':''}</div></div></div>`}).join('');
+  clearInterval(tick);
+  const draw=()=>{const s=S.timer;const mm=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');$('#timer').textContent=mm+':'+ss;$('#ringarc').style.strokeDashoffset=628.3*(1-Math.min(1,s/3600));};
+  draw();
+  tick=setInterval(()=>{if(S.screen!=='s-live'){clearInterval(tick);return;}S.timer+=1;draw();},1000);
+}
+$('#finish').addEventListener('click',()=>{
+  const c=counts();
+  S={screen:'s-home',marks:{},filter:'all',scanned:0,paused:false,late:false,timer:0,lateIds:[]};
+  go('s-home',true);
+  toast(`Тренировка завершена · пришли ${c.here} из ${TOTAL}`);
+});
+
+
+/* ---------- home interactions ---------- */
+const GYMS=[['Sport Hub · Чиланзар','Зал 2 · 4 тренировки сегодня'],['Olympia Gym · Юнусабад','Зал 1 · сегодня 1 тренировка'],['Dinamo Arena','Ринг · завтра 1 индивидуальная']];
+let gymI=0;
+function renderGyms(){document.getElementById('gymlist').innerHTML=GYMS.map((g,i)=>`<div class="gymopt" data-g="${i}"><span class="gymic" style="${i===gymI?'':'background:var(--s2);color:var(--ts)'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10M3 21h18M9 7h3M9 11h3M9 15h3"/></svg></span><div style="flex:1;min-width:0"><div class="bl">${g[0]}</div><div class="cap ts">${g[1]}</div></div><div class="radio" style="${i===gymI?'border-color:var(--accent);background:var(--accent)':''}">${i===gymI?'<span style="position:absolute;left:6px;top:6px;width:8px;height:8px;border-radius:50%;background:#fff"></span>':''}</div></div>`).join('');}
+document.getElementById('gymbtn').addEventListener('click',()=>{renderGyms();document.getElementById('gymsheet').classList.add('on');});
+document.getElementById('gymsheet').addEventListener('click',e=>{
+  if(e.target.dataset.gclose){e.currentTarget.classList.remove('on');return;}
+  const o=e.target.closest('[data-g]');if(!o)return;
+  gymI=+o.dataset.g;
+  if(gymI!==0){toast('В прототипе данные показаны для Sport Hub · Чиланзар');gymI=0;}
+  renderGyms();setTimeout(()=>document.getElementById('gymsheet').classList.remove('on'),250);
+});
+document.getElementById('ftab').addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b)toast(`«${b.dataset.soon}» — в следующих флоу прототипа`);});
+document.getElementById('bk1-act').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bk]');if(!b)return;
+  const yes=b.dataset.bk==='yes';
+  document.getElementById('bk1-act').innerHTML=yes?'<span class="badge ok">Принято</span>':'<span class="badge" style="background:var(--s2);color:var(--ts)">Отклонено</span>';
+  toast(yes?'Санжар Мирзаев — запись на Сб 1 ноя подтверждена':'Бронирование отклонено, клиенту вернутся деньги');
+});
+
+/* --- toast --- */
+let toastT=null;
+function toast(msg){const t=$('#toast');t.innerHTML=`<span style="width:24px;height:24px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none">${CHECK}</span><span>${msg}</span>`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* --- scale to viewport --- */
+function fit(){const vw=innerWidth,vh=innerHeight;const s=Math.min(1,(vw-24)/426,(vh-48)/898);$('#stage').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* --- hot state --- */
+function snap(){try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}}
+function start(d){
+  if(d&&d.screen){S=Object.assign(S,d);S.paused=false;}
+  go(S.screen||'s-home');
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
